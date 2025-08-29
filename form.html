@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form</title>
+    <style>
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        .form {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%; 
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .form-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 30%;
+            border-radius: 8px;
+            position: relative;
+            text-align: center;
+            font-size: 30px;
+        }
+        #button {
+            background-color: blue;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .data {
+            background-color: lightgrey;
+            width: 30%;
+            height: auto;
+            margin: 20px;
+            display: none;
+        }
+        #age, #name, #gender {
+            width: 40%;
+            padding: 12px 20px;
+            font-size: medium;
+        }
+        #button {
+            padding: 5%;
+        }
+        #other {
+            display: none;
+            width: 40%;
+            padding: 12px 20px;
+            font-size: medium;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Press CTRL + ALT + N to open form</h1>
+    </header>
+    <div class="data">
+        <h2>Submitted Data</h2>
+        <h3 id="name-data"></h3>
+        <h3 id="age-data"></h3>
+        <h3 id="gender-data"></h3>
+    </div>
+    <div class="form" id="my-form">
+        <div class="form-content">
+            <form id="submission-form">
+                <h1>Fill Form</h1>
+                <label>Name : </label><br>
+                <input type="text" name="name" id="name" placeholder=""><br><br>
+                <label>Age : </label><br>
+                <input type="number" name="age" id="age" placeholder=""><br><br>
+                <label>Gender : </label><br>
+                <input list="gender-options" id="gender" name="gender">
+                <datalist id="gender-options">
+                    <option value="Male">
+                    <option value="Female">
+                    <option value="Other">
+                </datalist><br>
+                <input type="text" id="other"><br>
+                <button type="submit" id="button">Submit</button>
+                <br>
+            </form>
+        </div>
+    </div>
+    <script>
+        const myFormContainer = document.getElementById('my-form');
+        const formElement = document.getElementById('submission-form');
+        const nameInput = document.getElementById('name');
+        const ageInput = document.getElementById('age');
+        const genderInput = document.getElementById('gender');
+        const nameData = document.getElementById('name-data');
+        const ageData = document.getElementById('age-data');
+        const genderData = document.getElementById('gender-data');
+        const dataSection = document.querySelector('.data');
+        const genderOtherInput = document.getElementById('other');
+        const button = document.getElementById('button');
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey && event.altKey && event.key === 'n') {
+                event.preventDefault(); 
+                myFormContainer.style.display = 'block';
+                nameInput.focus();
+            }
+        });
+        genderInput.addEventListener('input', function() {
+            if (genderInput.value === 'Other') {
+                genderOtherInput.style.display = 'block';
+            } else {
+                genderOtherInput.style.display = 'none';
+                genderOtherInput.value = '';
+            }
+        });
+        nameInput.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                ageInput.focus();
+            }
+        });
+        ageInput.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                genderInput.focus();
+            }
+        });
+        genderInput.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                if (genderInput.value === 'Other') {
+                    genderOtherInput.focus();
+                } else {
+                    formElement.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+        genderOtherInput.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                formElement.dispatchEvent(new Event('submit'));
+                button.focus();
+            }
+        });
+
+        formElement.addEventListener('submit', function(event) {
+            event.preventDefault(); 
+            if (nameInput.value === "" || ageInput.value === "" || genderInput.value === "") {
+                myFormContainer.classList.add('shake');
+                setTimeout(() => {
+                    myFormContainer.classList.remove('shake');
+                }, 500);
+            } else {
+                let genderValueToSave = genderInput.value;
+                if (genderInput.value === 'Other') {
+                    genderValueToSave = genderOtherInput.value || 'Other (unspecified)';
+                }
+                const formData = {
+                    name: nameInput.value,
+                    age: ageInput.value,
+                    gender: genderValueToSave
+                };
+                localStorage.setItem('formData', JSON.stringify(formData));
+                nameData.textContent = "Name: " + formData.name;
+                ageData.textContent = "Age: " + formData.age;
+                genderData.textContent = "Gender: " + formData.gender;
+                dataSection.style.display = 'block';
+                myFormContainer.style.display = 'none';
+                nameInput.value = "";
+                ageInput.value = "";
+                genderInput.value = "";
+                genderOtherInput.value = "";
+                genderOtherInput.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
